@@ -17,3 +17,24 @@ def add_assignment(assignments):
     assignments.append(assignment)
 
     print("Assignment added successfully!")
+
+def view_assignments(assignments):
+    """Display all assignments and their details."""
+
+    if not assignments:
+        print("No assignments found.")
+        return
+
+    for index, assignment in enumerate(assignments, start=1):
+
+        if assignment["completed"]:
+            status = "Completed"
+        else:
+            status = "Incomplete"
+
+        print(f"\nAssignment {index}")
+        print(f"Name: {assignment['name']}")
+        print(f"Course: {assignment['course']}")
+        print(f"Due Date: {assignment['due_date']}")
+        print(f"Priority: {assignment['priority']}")
+        print(f"Status: {status}")
