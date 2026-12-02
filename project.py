@@ -48,3 +48,18 @@ def view_assignments(assignments):
 # section 2: course organization 
 # Hunter
 #===============================
+def filter_by_course(assignments, course):
+    """Display assignments belonging to a selected course."""
+
+    filtered = []
+
+    for assignment in assignments:
+        if assignment["course"].lower() == course.lower():
+            filtered.append(assignment)
+
+    if not filtered:
+        print("No assignments found for this course.")
+    else:
+        view_assignments(filtered)
+
+    return filtered
