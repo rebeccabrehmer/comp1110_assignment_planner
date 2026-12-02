@@ -1,3 +1,8 @@
+#============================
+# section 1: assignment organization
+# Rebecca
+#============================
+
 def add_assignment(assignments):
     """Collect assignment information and add it to the planner."""
 
