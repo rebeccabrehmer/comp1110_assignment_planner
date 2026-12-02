@@ -86,3 +86,20 @@ def filter_by_course(assignments, course):
         view_assignments(filtered)
 
     return filtered
+
+
+def sort_by_due_date(assignments):
+    """Sort assignments by their due dates."""
+
+    sorted_assignments = sorted(
+        assignments,
+        key=lambda assignment: assignment["due_date"]
+    )
+
+    for assignment in sorted_assignments:
+        print(
+            f"{assignment['name']} - "
+            f"{assignment['due_date']}"
+        )
+
+    return sorted_assignments
