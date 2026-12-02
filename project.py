@@ -67,6 +67,28 @@ def remove_assignment(assignments):
         print("Please enter a valid number.")
 
 
+def mark_completed(assignments):
+    """Mark a selected assignment as completed."""
+
+    if not assignments:
+        print("No assignments found.")
+        return
+
+    view_assignments(assignments)
+
+    try:
+        number = int(input("Enter assignment number to complete: "))
+
+        if 1 <= number <= len(assignments):
+            assignments[number - 1]["completed"] = True
+            print("Assignment marked as completed!")
+        else:
+            print("Invalid assignment number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
 #===============================
 # section 2: course organization 
 # Hunter
