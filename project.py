@@ -44,6 +44,29 @@ def view_assignments(assignments):
         print(f"Priority: {assignment['priority']}")
         print(f"Status: {status}")
 
+
+def remove_assignment(assignments):
+    """Remove a selected assignment from the planner."""
+
+    if not assignments:
+        print("No assignments to remove.")
+        return
+
+    view_assignments(assignments)
+
+    try:
+        number = int(input("Enter assignment number to remove: "))
+
+        if 1 <= number <= len(assignments):
+            removed = assignments.pop(number - 1)
+            print(f"{removed['name']} removed successfully!")
+        else:
+            print("Invalid assignment number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
+
+
 #===============================
 # section 2: course organization 
 # Hunter
