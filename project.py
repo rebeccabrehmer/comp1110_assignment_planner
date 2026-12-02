@@ -43,3 +43,6 @@ def view_assignments(assignments):
         print(f"Due Date: {assignment['due_date']}")
         print(f"Priority: {assignment['priority']}")
         print(f"Status: {status}")
+
+#===============================
+# section 2:
