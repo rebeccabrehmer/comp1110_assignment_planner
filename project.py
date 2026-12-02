@@ -45,4 +45,6 @@ def view_assignments(assignments):
         print(f"Status: {status}")
 
 #===============================
-# section 2:
+# section 2: course organization 
+# Hunter
+#===============================
