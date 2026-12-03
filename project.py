@@ -1,5 +1,8 @@
 """Assignment Planner: organize assignments, track deadlines,
 and monitor academic progress.
+
+COMP 1110 - Fall 2026
+Hunter Atkinson and Rebecca Brehmer
 """
 
 FILE_NAME = "assignments.txt"
@@ -114,6 +117,85 @@ def mark_completed(assignments, choice):
 
 
 # ==========================================
+# REBECCA'S SECTION: DATE VALIDATION
+# ==========================================
+
+
+def valid_date(date_text):
+    """Check whether a date is valid and uses YYYY-MM-DD.
+
+    Args:
+        date_text: Date entered as a string.
+
+    Returns:
+        True if the date is valid, otherwise False.
+    """
+    if len(date_text) != 10:
+        return False
+
+    if date_text[4] != "-" or date_text[7] != "-":
+        return False
+
+    digits = date_text[:4] + date_text[5:7] + date_text[8:]
+
+    for character in digits:
+        if character not in "0123456789":
+            return False
+
+    year = int(date_text[:4])
+    month = int(date_text[5:7])
+    day = int(date_text[8:])
+
+    if year < 1 or month < 1 or month > 12:
+        return False
+
+    days_in_month = [31, 28, 31, 30, 31, 30,
+                     31, 31, 30, 31, 30, 31]
+
+    # February has 29 days during a leap year.
+    if year % 400 == 0:
+        days_in_month[1] = 29
+    elif year % 4 == 0 and year % 100 != 0:
+        days_in_month[1] = 29
+
+    if day < 1 or day > days_in_month[month - 1]:
+        return False
+
+    return True
+
+
+# ==========================================
+# REBECCA'S SECTION: PROGRESS TRACKING
+# ==========================================
+
+
+def calculate_progress(assignments):
+    """Calculate assignment completion progress.
+
+    Args:
+        assignments: List of assignment dictionaries.
+
+    Returns:
+        Total, completed, incomplete, and completion percentage.
+    """
+    total = len(assignments)
+    completed = 0
+
+    for assignment in assignments:
+        if assignment["completed"]:
+            completed = completed + 1
+
+    incomplete = total - completed
+
+    if total == 0:
+        percentage = 0
+    else:
+        percentage = (completed / total) * 100
+
+    return total, completed, incomplete, percentage
+
+
+# ==========================================
 # HUNTER'S SECTION: COURSE ORGANIZATION
 # ==========================================
 
@@ -166,49 +248,6 @@ def sort_by_due_date(assignments):
 # ==========================================
 
 
-def valid_date(date_text):
-    """Check whether a date is valid and uses YYYY-MM-DD.
-
-    Args:
-        date_text: Date entered as a string.
-
-    Returns:
-        True if the date is valid, otherwise False.
-    """
-    if len(date_text) != 10:
-        return False
-
-    if date_text[4] != "-" or date_text[7] != "-":
-        return False
-
-    digits = date_text[:4] + date_text[5:7] + date_text[8:]
-
-    for character in digits:
-        if character not in "0123456789":
-            return False
-
-    year = int(date_text[:4])
-    month = int(date_text[5:7])
-    day = int(date_text[8:])
-
-    if year < 1 or month < 1 or month > 12:
-        return False
-
-    days_in_month = [31, 28, 31, 30, 31, 30,
-                     31, 31, 30, 31, 30, 31]
-
-    # February has 29 days during a leap year.
-    if year % 400 == 0:
-        days_in_month[1] = 29
-    elif year % 4 == 0 and year % 100 != 0:
-        days_in_month[1] = 29
-
-    if day < 1 or day > days_in_month[month - 1]:
-        return False
-
-    return True
-
-
 def get_upcoming(assignments, today, end_date):
     """Find incomplete assignments due within a date range.
 
@@ -253,52 +292,22 @@ def get_overdue(assignments, today):
 
 
 # ==========================================
-# HUNTER'S SECTION: PROGRESS TRACKING
-# ==========================================
-
-
-def calculate_progress(assignments):
-    """Calculate assignment completion progress.
-
-    Args:
-        assignments: List of assignment dictionaries.
-
-    Returns:
-        Total, completed, incomplete, and completion percentage.
-    """
-    total = len(assignments)
-    completed = 0
-
-    for assignment in assignments:
-        if assignment["completed"]:
-            completed = completed + 1
-
-    incomplete = total - completed
-
-    if total == 0:
-        percentage = 0
-    else:
-        percentage = (completed / total) * 100
-
-    return total, completed, incomplete, percentage
-
-
-# ==========================================
 # HUNTER'S SECTION: FILE MANAGEMENT
 # ==========================================
 
 
-def save_assignments(assignments):
+def save_assignments(assignments, file_name=FILE_NAME):
     """Save assignment information to a text file.
 
     Args:
         assignments: List of assignment dictionaries.
+        file_name: Name of the file used to save assignments.
 
     Returns:
         True if saving was successful, otherwise False.
     """
     try:
-        file = open(FILE_NAME, "w")
+        file = open(file_name, "w")
 
         for assignment in assignments:
             name = assignment["name"]
@@ -321,8 +330,11 @@ def save_assignments(assignments):
     return True
 
 
-def load_assignments():
+def load_assignments(file_name=FILE_NAME):
     """Load previously saved assignments from a text file.
+
+    Args:
+        file_name: Name of the file containing saved assignments.
 
     Returns:
         A list of saved assignments, an empty list if no file
@@ -331,7 +343,7 @@ def load_assignments():
     assignments = []
 
     try:
-        file = open(FILE_NAME, "r")
+        file = open(file_name, "r")
     except FileNotFoundError:
         return assignments
     except OSError:
