@@ -1,5 +1,7 @@
-# Interactive app: coming soon
+
 # Assignment Planner
+
+#### Interactive app: coming soon
 #### Team: Hunter Atkinson and Rebecca Brehmer — COMP 1110, Fall 2026
 #### Repository: https://github.com/rebeccabrehmer/comp1110_assignment_planner
 
