@@ -57,17 +57,15 @@ Stores assignment information between program sessions.
 
 ## Design decisions
 
-We chose to represent each assignment using a dictionary because assignments contain several related values. Dictionary keys make information such as course names, deadlines, and completion status easy to access and update. We considered using a class but decided dictionaries were simpler and more familiar.
+We chose to represent each assignment using a dictionary because assignments contain several related values. Dictionary keys make information such as course names, deadlines, and completion status easy to access and update.
 
 We store the dictionaries in a list because assignments can be added or removed. Lists also allow us to loop through assignments when filtering courses and checking deadlines.
 
 We use tuples containing deadlines and original list indexes to sort assignments. This allows assignments with identical deadlines to remain in their original order.
 
-We originally considered using JSON but switched to a text file because it follows the file-handling methods taught in class. Assignment values are separated using the pipe character. Optional filename parameters allow us to test saving and loading without overwriting real assignments.
+we use a text file because it follows the file-handling methods taught in class. Assignment values are separated using the pipe character. Optional filename parameters allow us to test saving and loading without overwriting real assignments.
 
-Dates are stored as YYYY-MM-DD strings so they can be compared chronologically without using the datetime library.
-
-Following the Week 12 project example, we keep user input and output inside main(). The remaining functions receive parameters and return results, making them easier to test.
+Dates are stored as YYYY-MM-DD strings so they can be compared chronologically.
 
 ## Team contributions
 
