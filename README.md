@@ -1,3 +1,4 @@
+# Interactive app: coming soon
 # Assignment Planner
 #### Team: Hunter Atkinson and Rebecca Brehmer — COMP 1110, Fall 2026
 #### Repository: https://github.com/rebeccabrehmer/comp1110_assignment_planner
@@ -21,3 +22,26 @@ Our program will allow users to add assignments, organize them by course and due
 **Rebecca Brehmer** — Assignment creation, assignment removal, completion tracking, and assignment display.
 
 **Hunter Atkinson** — Course filtering, deadline sorting, upcoming and overdue assignment functions, progress calculations, file saving and loading, and the main menu.
+Why we chose dictionaries
+We chose dictionaries to store individual assignments because each assignment contains several related pieces of information, including its name, course, due date, priority, and completion status. Each piece of information has a descriptive key, making it easier to access and update individual assignment details.
+
+Why we chose a list
+We chose to store all assignments in a list of dictionaries because a list allows us to manage multiple assignments together. It also makes it possible to loop through assignments, filter them by course, and sort them by due date.
+
+Why we chose JSON
+We chose JSON for saving assignment information because it allows Python dictionaries and lists to be converted into a format that can be stored in a file. We used Python's built-in json library to save information with json.dump() and load it again with json.load(). This allows assignment information to remain available after the program closes.
+
+What we tried or considered
+we originally were going to use a class but chose dictionaries instead because they are easier to work with and we understand them.
+
+## How to run it
+
+Make sure Python 3 is installed.
+
+Install the required packages:
+
+pip install -r requirements.txt
+
+Run the program:
+
+python3 project.py
