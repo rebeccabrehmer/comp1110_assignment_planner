@@ -1,6 +1,6 @@
 # Assignment Planner
 
-#### Interactive app: 
+#### Interactive app: https://ai.studio/apps/16a831e6-df1e-441d-b6da-b3d8e9db400b
 #### Team: Hunter Atkinson and Rebecca Brehmer — COMP 1110, Fall 2026
 #### Repository: https://github.com/rebeccabrehmer/comp1110_assignment_planner
 
