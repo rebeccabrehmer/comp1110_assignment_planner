@@ -24,9 +24,12 @@ Our program will allow users to add assignments, organize them by course and due
 **Rebecca Brehmer** — Assignment creation, assignment removal, completion tracking, and assignment display.
 
 **Hunter Atkinson** — Course filtering, deadline sorting, upcoming and overdue assignment functions, progress calculations, file saving and loading, and the main menu.
+
+## Design choices
+
 Why we chose dictionaries
 We chose dictionaries to store individual assignments because each assignment contains several related pieces of information, including its name, course, due date, priority, and completion status. Each piece of information has a descriptive key, making it easier to access and update individual assignment details.
-## Design decisions
+
 why we chose a list:
 We chose to store all assignments in a list of dictionaries because a list allows us to manage multiple assignments together. It also makes it possible to loop through assignments, filter them by course, and sort them by due date.
 
