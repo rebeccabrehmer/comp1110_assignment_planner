@@ -1,5 +1,8 @@
 """Tests for the Assignment Planner.
 
+COMP 1110 - Fall 2026
+Hunter Atkinson and Rebecca Brehmer
+
 Run with: pytest test_project.py
 """
 
@@ -8,12 +11,12 @@ from project import (
     view_assignments,
     remove_assignment,
     mark_completed,
+    valid_date,
+    calculate_progress,
     filter_by_course,
     sort_by_due_date,
-    valid_date,
     get_upcoming,
     get_overdue,
-    calculate_progress,
     save_assignments,
     load_assignments
 )
@@ -76,10 +79,16 @@ def test_add_assignment():
         "COMP 1110", "2026-02-30", "Low"
     ) == False
 
-    # Test an invalid separator character.
+    # Test an invalid separator in the assignment name.
     assert add_assignment(
         assignments, "Quiz|Project",
         "COMP 1110", "2026-12-08", "Low"
+    ) == False
+
+    # Test an invalid separator in the course name.
+    assert add_assignment(
+        assignments, "Quiz",
+        "COMP|1110", "2026-12-08", "Low"
     ) == False
 
     # Invalid assignments should not be added.
@@ -115,7 +124,9 @@ def test_view_assignments():
     assert "Course: MATH 1100" in result
     assert "Course: COMP 1110" in result
     assert "Due Date: 2026-12-05" in result
+    assert "Due Date: 2026-12-08" in result
     assert "Priority: High" in result
+    assert "Priority: Medium" in result
     assert "Status: Incomplete" in result
     assert "Status: Completed" in result
 
@@ -144,6 +155,7 @@ def test_remove_assignment():
     # Test invalid assignment numbers.
     assert remove_assignment(assignments, 99) == None
     assert remove_assignment(assignments, 0) == None
+    assert remove_assignment(assignments, -1) == None
     assert len(assignments) == 1
 
     # Remove the only remaining assignment.
@@ -185,22 +197,122 @@ def test_mark_completed():
     # Test invalid assignment numbers.
     assert mark_completed(assignments, 0) == False
     assert mark_completed(assignments, 99) == False
+    assert mark_completed(assignments, -1) == False
     assert assignments[1]["completed"] == False
 
     # Complete the last assignment.
     assert mark_completed(assignments, 2) == True
     assert assignments[1]["completed"] == True
 
-    # Completing an already completed assignment is allowed.
+    # Test an already completed assignment.
     assert mark_completed(assignments, 2) == True
     assert assignments[1]["completed"] == True
 
     # Test completing the only assignment in a list.
-    single_assignment = [assignments[0]]
-    single_assignment[0]["completed"] = False
+    single_assignment = []
+
+    add_assignment(
+        single_assignment, "Quiz",
+        "COMP 1110", "2026-12-08", "Low"
+    )
 
     assert mark_completed(single_assignment, 1) == True
     assert single_assignment[0]["completed"] == True
+
+
+# ==========================================
+# REBECCA'S SECTION: DATE VALIDATION
+# ==========================================
+
+
+def test_valid_date():
+    """Test valid dates, boundary dates, and invalid dates."""
+
+    # Typical valid dates.
+    assert valid_date("2026-12-08") == True
+    assert valid_date("2026-06-15") == True
+
+    # Boundary dates.
+    assert valid_date("2026-01-01") == True
+    assert valid_date("2026-12-31") == True
+
+    # Test leap years.
+    assert valid_date("2028-02-29") == True
+    assert valid_date("2000-02-29") == True
+    assert valid_date("1900-02-29") == False
+    assert valid_date("2026-02-29") == False
+
+    # Invalid months and days.
+    assert valid_date("2026-13-01") == False
+    assert valid_date("2026-00-01") == False
+    assert valid_date("2026-02-30") == False
+    assert valid_date("2026-04-31") == False
+    assert valid_date("2026-12-00") == False
+    assert valid_date("0000-01-01") == False
+
+    # Invalid date formats.
+    assert valid_date("12-08-2026") == False
+    assert valid_date("2026/12/08") == False
+    assert valid_date("2026-1-5") == False
+    assert valid_date("2026-AA-08") == False
+    assert valid_date("December 8") == False
+    assert valid_date("") == False
+
+
+# ==========================================
+# REBECCA'S SECTION: PROGRESS TRACKING
+# ==========================================
+
+
+def test_calculate_progress():
+    """Test completion percentages and empty assignment lists."""
+    assignments = []
+
+    # Test an empty planner.
+    assert calculate_progress(assignments) == (0, 0, 0, 0)
+
+    add_assignment(
+        assignments, "Math Homework",
+        "MATH 1100", "2026-12-05", "High"
+    )
+
+    add_assignment(
+        assignments, "Final Project",
+        "COMP 1110", "2026-12-08", "Medium"
+    )
+
+    add_assignment(
+        assignments, "Python Worksheet",
+        "COMP 1110", "2026-12-04", "Low"
+    )
+
+    add_assignment(
+        assignments, "Math Quiz",
+        "MATH 1100", "2026-12-06", "High"
+    )
+
+    # No assignments completed.
+    assert calculate_progress(assignments) == (4, 0, 4, 0)
+
+    assignments[0]["completed"] = True
+
+    # One of four assignments completed.
+    assert calculate_progress(assignments) == (4, 1, 3, 25)
+
+    assignments[1]["completed"] = True
+
+    # Half of the assignments completed.
+    assert calculate_progress(assignments) == (4, 2, 2, 50)
+
+    assignments[2]["completed"] = True
+
+    # Three of four assignments completed.
+    assert calculate_progress(assignments) == (4, 3, 1, 75)
+
+    assignments[3]["completed"] = True
+
+    # All assignments completed.
+    assert calculate_progress(assignments) == (4, 4, 0, 100)
 
 
 # ==========================================
@@ -249,6 +361,9 @@ def test_filter_by_course():
         assignments, "ENGL 1100"
     ) == []
 
+    # Test an empty course name.
+    assert filter_by_course(assignments, "") == []
+
     # Test an empty list.
     assert filter_by_course([], "COMP 1110") == []
 
@@ -284,6 +399,8 @@ def test_sort_by_due_date():
 
     # Check that the original order is unchanged.
     assert assignments[0]["name"] == "Final Project"
+    assert assignments[1]["name"] == "Math Homework"
+    assert assignments[2]["name"] == "Python Worksheet"
 
     # Test an empty list.
     assert sort_by_due_date([]) == []
@@ -308,39 +425,6 @@ def test_sort_by_due_date():
 # ==========================================
 # HUNTER'S SECTION: DEADLINE MANAGEMENT
 # ==========================================
-
-
-def test_valid_date():
-    """Test valid dates, boundary dates, and invalid dates."""
-
-    # Typical valid dates.
-    assert valid_date("2026-12-08") == True
-    assert valid_date("2026-06-15") == True
-
-    # Boundary dates.
-    assert valid_date("2026-01-01") == True
-    assert valid_date("2026-12-31") == True
-
-    # Test leap years.
-    assert valid_date("2028-02-29") == True
-    assert valid_date("2000-02-29") == True
-    assert valid_date("1900-02-29") == False
-    assert valid_date("2026-02-29") == False
-
-    # Invalid months and days.
-    assert valid_date("2026-13-01") == False
-    assert valid_date("2026-00-01") == False
-    assert valid_date("2026-02-30") == False
-    assert valid_date("2026-04-31") == False
-    assert valid_date("2026-12-00") == False
-    assert valid_date("0000-01-01") == False
-
-    # Invalid date formats.
-    assert valid_date("12-08-2026") == False
-    assert valid_date("2026/12/08") == False
-    assert valid_date("2026-1-5") == False
-    assert valid_date("December 8") == False
-    assert valid_date("") == False
 
 
 def test_get_upcoming():
@@ -404,6 +488,11 @@ def test_get_upcoming():
         assignments, "2027-01-01", "2027-01-08"
     ) == []
 
+    # Test a date range containing only one day.
+    assert get_upcoming(
+        assignments, "2026-12-01", "2026-12-01"
+    ) == [assignments[0]]
+
 
 def test_get_overdue():
     """Test finding incomplete assignments with past deadlines."""
@@ -451,58 +540,6 @@ def test_get_overdue():
     assert get_overdue(
         assignments, "2026-11-01"
     ) == []
-
-
-# ==========================================
-# HUNTER'S SECTION: PROGRESS TRACKING
-# ==========================================
-
-
-def test_calculate_progress():
-    """Test completion percentages and empty assignment lists."""
-    assignments = []
-
-    # Test an empty planner.
-    assert calculate_progress(assignments) == (0, 0, 0, 0)
-
-    add_assignment(
-        assignments, "Math Homework",
-        "MATH 1100", "2026-12-05", "High"
-    )
-
-    add_assignment(
-        assignments, "Final Project",
-        "COMP 1110", "2026-12-08", "Medium"
-    )
-
-    add_assignment(
-        assignments, "Python Worksheet",
-        "COMP 1110", "2026-12-04", "Low"
-    )
-
-    add_assignment(
-        assignments, "Math Quiz",
-        "MATH 1100", "2026-12-06", "High"
-    )
-
-    # No assignments completed.
-    assert calculate_progress(assignments) == (4, 0, 4, 0)
-
-    assignments[0]["completed"] = True
-
-    # One of four assignments completed.
-    assert calculate_progress(assignments) == (4, 1, 3, 25)
-
-    assignments[1]["completed"] = True
-
-    # Half of the assignments completed.
-    assert calculate_progress(assignments) == (4, 2, 2, 50)
-
-    assignments[2]["completed"] = True
-    assignments[3]["completed"] = True
-
-    # All assignments completed.
-    assert calculate_progress(assignments) == (4, 4, 0, 100)
 
 
 # ==========================================
@@ -607,6 +644,24 @@ def test_load_assignments():
     file = open(file_name, "w")
     file.write(
         "Quiz|COMP 1110|2026-02-30|High|False\n"
+    )
+    file.close()
+
+    assert load_assignments(file_name) == None
+
+    # Test an invalid saved priority.
+    file = open(file_name, "w")
+    file.write(
+        "Quiz|COMP 1110|2026-12-08|Urgent|False\n"
+    )
+    file.close()
+
+    assert load_assignments(file_name) == None
+
+    # Test an invalid completion status.
+    file = open(file_name, "w")
+    file.write(
+        "Quiz|COMP 1110|2026-12-08|High|Maybe\n"
     )
     file.close()
 
