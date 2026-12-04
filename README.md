@@ -63,7 +63,7 @@ We store the dictionaries in a list because assignments can be added or removed.
 
 We use tuples containing deadlines and original list indexes to sort assignments. This allows assignments with identical deadlines to remain in their original order.
 
-we use a text file because it follows the file-handling methods taught in class. Assignment values are separated using the pipe character. Optional filename parameters allow us to test saving and loading without overwriting real assignments.
+We chose to use a text file to save assignments because it is simple and uses the file-handling methods we learned in class. This allows users to close the program and access their saved assignments when they reopen it.
 
 Dates are stored as YYYY-MM-DD strings so they can be compared chronologically.
 
